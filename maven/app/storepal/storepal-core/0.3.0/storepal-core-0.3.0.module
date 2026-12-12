@@ -1,0 +1,130 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.storepal",
+    "module": "storepal-core",
+    "version": "0.3.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "storepal-core-0.3.0.jar",
+          "url": "storepal-core-0.3.0.jar",
+          "size": 131968,
+          "sha512": "e8ae90859881e1b12663be612a1cf5e8fb28b23d31c9397229079c7ca7437816ef436c7f3d3b237f3d2b941c7543fa645e5f345ab064d760d78de4e2c61af778",
+          "sha256": "ddb97a34061a0171c43bd7959b8f9758e96437f71bf6bf587697cd80a8fc29b7",
+          "sha1": "02c46f8c3552e350d98ff7d147220d03c6711271",
+          "md5": "13c96624895bac03241ca275c87ad91a"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.jvm.version": 11,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.9.0"
+          }
+        },
+        {
+          "group": "com.squareup.okhttp3",
+          "module": "okhttp",
+          "version": {
+            "requires": "4.12.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "storepal-core-0.3.0.jar",
+          "url": "storepal-core-0.3.0.jar",
+          "size": 131968,
+          "sha512": "e8ae90859881e1b12663be612a1cf5e8fb28b23d31c9397229079c7ca7437816ef436c7f3d3b237f3d2b941c7543fa645e5f345ab064d760d78de4e2c61af778",
+          "sha256": "ddb97a34061a0171c43bd7959b8f9758e96437f71bf6bf587697cd80a8fc29b7",
+          "sha1": "02c46f8c3552e350d98ff7d147220d03c6711271",
+          "md5": "13c96624895bac03241ca275c87ad91a"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "storepal-core-0.3.0-sources.jar",
+          "url": "storepal-core-0.3.0-sources.jar",
+          "size": 7189,
+          "sha512": "7a82b54122703d73856e6807bb64d257b228aac57efe7c5fe51c65abe38634766507c7b0c86d995135b93122e40958af3ba5c4921f51a3dd0c11eb71bff285a4",
+          "sha256": "1d5d28eb8acf9a3a917fd852ca2a16d55f80883f05be9b0af8f0448564992b7e",
+          "sha1": "e34295145c53e15d16857c2136c90ceaeba5484e",
+          "md5": "abf7ad8778d4ca131e6b7d3158700325"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "app.storepal",
+    "module": "storepal-android",
+    "version": "0.3.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.13"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "app.storepal",
+          "module": "storepal-core",
+          "version": {
+            "requires": "0.3.0"
+          }
+        },
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2025.10.01"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "androidx.compose.material3",
+          "module": "material3"
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "storepal-android-0.3.0.aar",
+          "url": "storepal-android-0.3.0.aar",
+          "size": 307068,
+          "sha512": "9654d53be36b20ae0cd2dc4ecc7f098d9071a501cc48480aaa87b86b26f048a9fc0bbe0a458f7eede71f41146da8c10480cf9d867d93017a67dcb2aa22986880",
+          "sha256": "c31b0d742e6b5deaf4fa585525515dbe81d5f3c000b3737c45d357b3b1c738b3",
+          "sha1": "d2877348a12779105f010558729cfa167ad56afb",
+          "md5": "a667ea7f5bfb0def4a383ffa5608aa56"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.activity",
+          "module": "activity-compose",
+          "version": {
+            "requires": "1.10.1"
+          }
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-viewmodel-compose",
+          "version": {
+            "requires": "2.9.4"
+          }
+        },
+        {
+          "group": "androidx.lifecycle",
+          "module": "lifecycle-runtime-compose",
+          "version": {
+            "requires": "2.9.4"
+          }
+        },
+        {
+          "group": "androidx.core",
+          "module": "core-ktx",
+          "version": {
+            "requires": "1.16.0"
+          }
+        },
+        {
+          "group": "io.noties.markwon",
+          "module": "core",
+          "version": {
+            "requires": "4.6.2"
+          }
+        },
+        {
+          "group": "app.storepal",
+          "module": "storepal-core",
+          "version": {
+            "requires": "0.3.0"
+          }
+        },
+        {
+          "group": "androidx.compose",
+          "module": "compose-bom",
+          "version": {
+            "requires": "2025.10.01"
+          },
+          "attributes": {
+            "org.gradle.category": "platform"
+          },
+          "endorseStrictVersions": true
+        },
+        {
+          "group": "androidx.compose.material3",
+          "module": "material3"
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.2.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "storepal-android-0.3.0.aar",
+          "url": "storepal-android-0.3.0.aar",
+          "size": 307068,
+          "sha512": "9654d53be36b20ae0cd2dc4ecc7f098d9071a501cc48480aaa87b86b26f048a9fc0bbe0a458f7eede71f41146da8c10480cf9d867d93017a67dcb2aa22986880",
+          "sha256": "c31b0d742e6b5deaf4fa585525515dbe81d5f3c000b3737c45d357b3b1c738b3",
+          "sha1": "d2877348a12779105f010558729cfa167ad56afb",
+          "md5": "a667ea7f5bfb0def4a383ffa5608aa56"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "storepal-android-0.3.0-sources.jar",
+          "url": "storepal-android-0.3.0-sources.jar",
+          "size": 26510,
+          "sha512": "d5b6fc491242cca12975c3bcdfbfc618623adb300b87f2c197a7ae03d18f391c13527035da4edf2da309d06ed85b949c12cdc7ec0008c77220be920de16ecdbc",
+          "sha256": "8c7434528fc204f36cb5307f7732e6dc73bc583226e016b41d75a2664b746714",
+          "sha1": "9a6618f440bca79ee36fe1b8a15b0cf12232e46f",
+          "md5": "e96f88d32391f262f302c7a9a910af05"
+        }
+      ]
+    }
+  ]
+}
