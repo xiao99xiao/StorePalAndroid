@@ -12,7 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 
 /** Internal, non-exported presenter. Initialize the SDK in Application.onCreate for process recreation. */
-class StorePalActivity : ComponentActivity() {
+open class StorePalActivity : ComponentActivity() {
     private var runtime: StorePalRuntime? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +34,9 @@ class StorePalActivity : ComponentActivity() {
         super.onDestroy()
     }
 }
+
+/** The sheet must leave the host activity visible behind its scrim. */
+internal class StorePalVoiceActivity : StorePalActivity()
 
 /** The standalone presenter uses system dynamic colors. Embedded screens inherit your own theme. */
 @Composable

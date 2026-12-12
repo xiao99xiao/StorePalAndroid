@@ -16,9 +16,9 @@ class ExampleApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         if (BuildConfig.STOREPAL_API_KEY.isBlank()) {
-            StorePalFeedback.initialize(this, DemoService(this), "offline-example", "alex@example.com", "Alex")
+            StorePalFeedback.initialize(this, DemoService(this), "offline-example", "alex@example.com", "Alex", voiceFeedbackEnabled = true)
             StorePalFeedback.rememberConversation("00000000-0000-4000-8000-000000000001")
-        } else StorePalFeedback.configure(this, BuildConfig.STOREPAL_API_KEY)
+        } else StorePalFeedback.configure(this, BuildConfig.STOREPAL_API_KEY, voiceFeedbackEnabled = true)
     }
 }
 

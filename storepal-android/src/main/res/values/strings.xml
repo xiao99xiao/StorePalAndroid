@@ -60,4 +60,31 @@
     <string name="sp_discard_detail">Your unsent message and attachments will be removed.</string>
     <string name="sp_discard">Discard</string>
     <string name="sp_keep_editing">Keep editing</string>
+    <!-- Optional voice messages -->
+    <string name="sp_voice_label">Voice message</string>
+    <string name="sp_voice_record">Record voice message</string>
+    <string name="sp_voice_recording">Recording</string>
+    <string name="sp_voice_stop">Stop</string>
+    <string name="sp_voice_play">Play</string>
+    <string name="sp_voice_pause">Pause</string>
+    <string name="sp_voice_use">Use recording</string>
+    <string name="sp_voice_again">Record again</string>
+    <string name="sp_voice_cancel">Cancel</string>
+    <string name="sp_voice_hint">Up to 60 seconds. Audio stays on this device until you send.</string>
+    <string name="sp_voice_denied">Allow microphone access in Settings to record, or send text instead.</string>
+    <string name="sp_voice_failed">Audio unavailable. Try again or send text.</string>
+    <string name="sp_voice_settings">Open Settings</string>
+    <string name="sp_voice_short">Record for at least one second.</string>
+    <string name="sp_voice_remove">Remove recording</string>
+    <string name="sp_voice_title">Voice feedback</string>
+    <string name="sp_voice_hold">Hold to talk</string>
+    <string name="sp_voice_release">Release to finish</string>
+    <string name="sp_voice_limit">Release to finish · Up to 60 seconds</string>
+    <string name="sp_voice_text">Write instead</string>
+    <string name="sp_voice_retake">Retake</string>
+    <string name="sp_voice_previous">Keep previous recording</string>
+    <string name="sp_voice_more">More options</string>
+    <string name="sp_voice_email">Reply email</string>
+    <string name="sp_voice_note">Add a note (optional)</string>
+    <string name="sp_voice_invalid">Enter a valid email address.</string>
 </resources>

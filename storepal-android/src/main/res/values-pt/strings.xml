@@ -60,4 +60,31 @@
     <string name="sp_discard_detail">Sua mensagem não enviada e os anexos serão removidos.</string>
     <string name="sp_discard">Descartar</string>
     <string name="sp_keep_editing">Continuar editando</string>
+    <!-- Optional voice messages -->
+    <string name="sp_voice_label">Mensagem de voz</string>
+    <string name="sp_voice_record">Gravar mensagem de voz</string>
+    <string name="sp_voice_recording">Gravando</string>
+    <string name="sp_voice_stop">Parar</string>
+    <string name="sp_voice_play">Reproduzir</string>
+    <string name="sp_voice_pause">Pausar</string>
+    <string name="sp_voice_use">Usar gravação</string>
+    <string name="sp_voice_again">Gravar novamente</string>
+    <string name="sp_voice_cancel">Cancelar</string>
+    <string name="sp_voice_hint">Até 60 segundos. O áudio fica neste dispositivo até o envio.</string>
+    <string name="sp_voice_denied">Permita o acesso ao microfone nas configurações ou envie texto.</string>
+    <string name="sp_voice_failed">Áudio indisponível. Tente de novo ou envie texto.</string>
+    <string name="sp_voice_settings">Abrir configurações</string>
+    <string name="sp_voice_short">Grave pelo menos um segundo.</string>
+    <string name="sp_voice_remove">Remover gravação</string>
+    <string name="sp_voice_title">Feedback por voz</string>
+    <string name="sp_voice_hold">Segure para falar</string>
+    <string name="sp_voice_release">Solte para terminar</string>
+    <string name="sp_voice_limit">Solte para terminar · Até 60 s</string>
+    <string name="sp_voice_text">Escrever mensagem</string>
+    <string name="sp_voice_retake">Regravar</string>
+    <string name="sp_voice_previous">Manter gravação anterior</string>
+    <string name="sp_voice_more">Mais opções</string>
+    <string name="sp_voice_email">E-mail para resposta</string>
+    <string name="sp_voice_note">Observação (opcional)</string>
+    <string name="sp_voice_invalid">Insira um e-mail válido.</string>
 </resources>

@@ -57,4 +57,31 @@
     <string name="sp_discard_detail">尚未傳送的訊息和附件將被移除。</string>
     <string name="sp_discard">捨棄</string>
     <string name="sp_keep_editing">繼續編輯</string>
+    <!-- Optional voice messages -->
+    <string name="sp_voice_label">語音訊息</string>
+    <string name="sp_voice_record">錄製語音</string>
+    <string name="sp_voice_recording">錄音中</string>
+    <string name="sp_voice_stop">停止</string>
+    <string name="sp_voice_play">播放</string>
+    <string name="sp_voice_pause">暫停</string>
+    <string name="sp_voice_use">使用錄音</string>
+    <string name="sp_voice_again">重新錄製</string>
+    <string name="sp_voice_cancel">取消</string>
+    <string name="sp_voice_hint">最長 60 秒。傳送前，錄音只會儲存在此裝置。</string>
+    <string name="sp_voice_denied">請在設定中允許使用麥克風，也可以直接傳送文字。</string>
+    <string name="sp_voice_failed">目前無法使用音訊，請重試或傳送文字。</string>
+    <string name="sp_voice_settings">打開設定</string>
+    <string name="sp_voice_short">請至少錄製 1 秒。</string>
+    <string name="sp_voice_remove">刪除錄音</string>
+    <string name="sp_voice_title">語音回饋</string>
+    <string name="sp_voice_hold">按住說話</string>
+    <string name="sp_voice_release">放開結束</string>
+    <string name="sp_voice_limit">放開結束，最長 60 秒</string>
+    <string name="sp_voice_text">改用文字</string>
+    <string name="sp_voice_retake">重錄</string>
+    <string name="sp_voice_previous">保留上一段</string>
+    <string name="sp_voice_more">更多選項</string>
+    <string name="sp_voice_email">聯絡信箱</string>
+    <string name="sp_voice_note">補充說明（選填）</string>
+    <string name="sp_voice_invalid">請輸入有效的電子郵件地址。</string>
 </resources>

@@ -60,4 +60,31 @@
     <string name="sp_discard_detail">Deine ungesendete Nachricht und die Anhänge werden entfernt.</string>
     <string name="sp_discard">Verwerfen</string>
     <string name="sp_keep_editing">Weiter bearbeiten</string>
+    <!-- Optional voice messages -->
+    <string name="sp_voice_label">Sprachnachricht</string>
+    <string name="sp_voice_record">Sprachnachricht aufnehmen</string>
+    <string name="sp_voice_recording">Aufnahme läuft</string>
+    <string name="sp_voice_stop">Stopp</string>
+    <string name="sp_voice_play">Abspielen</string>
+    <string name="sp_voice_pause">Pause</string>
+    <string name="sp_voice_use">Aufnahme verwenden</string>
+    <string name="sp_voice_again">Neu aufnehmen</string>
+    <string name="sp_voice_cancel">Abbrechen</string>
+    <string name="sp_voice_hint">Bis zu 60 Sekunden. Die Aufnahme bleibt bis zum Senden auf diesem Gerät.</string>
+    <string name="sp_voice_denied">Erlaube den Mikrofonzugriff in den Einstellungen oder sende Text.</string>
+    <string name="sp_voice_failed">Audio nicht verfügbar. Versuche es erneut oder sende Text.</string>
+    <string name="sp_voice_settings">Einstellungen öffnen</string>
+    <string name="sp_voice_short">Nimm mindestens eine Sekunde auf.</string>
+    <string name="sp_voice_remove">Aufnahme entfernen</string>
+    <string name="sp_voice_title">Sprachfeedback</string>
+    <string name="sp_voice_hold">Zum Sprechen halten</string>
+    <string name="sp_voice_release">Zum Beenden loslassen</string>
+    <string name="sp_voice_limit">Zum Beenden loslassen · Max. 60 Sek.</string>
+    <string name="sp_voice_text">Text schreiben</string>
+    <string name="sp_voice_retake">Erneut</string>
+    <string name="sp_voice_previous">Letzte Aufnahme behalten</string>
+    <string name="sp_voice_more">Weitere Optionen</string>
+    <string name="sp_voice_email">E-Mail für Antworten</string>
+    <string name="sp_voice_note">Anmerkung (optional)</string>
+    <string name="sp_voice_invalid">Gib eine gültige E-Mail-Adresse ein.</string>
 </resources>

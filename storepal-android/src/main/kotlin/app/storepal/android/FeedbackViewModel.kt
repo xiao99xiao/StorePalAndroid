@@ -17,13 +17,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal data class PendingFile(val name: String, val bytes: ByteArray,
-    val uploaded: AttachmentUploaded? = null, val uploadedAt: Long = 0)
+    val uploaded: AttachmentUploaded? = null, val uploadedAt: Long = 0,
+    val voiceDuration: Int? = null, val levels: List<Float> = emptyList())
 
 internal class FeedbackViewModel(private val runtime: StorePalRuntime, private val saved: SavedStateHandle) : ViewModel() {
     var name by mutableStateOf(saved.get<String>("name") ?: runtime.userName ?: runtime.preferences.getString("name", "").orEmpty()); private set
-    var email by mutableStateOf(saved.get<String>("email") ?: runtime.userEmail ?: runtime.preferences.getString("email", "").orEmpty()); private set
+    private val previousEmail = runtime.preferences.getString("email", null)?.takeIf { it.isNotBlank() }
+    var email by mutableStateOf(saved.get<String>("email")
+        ?: (if (runtime.voiceEnabled) previousEmail ?: runtime.userEmail else runtime.userEmail ?: previousEmail).orEmpty())
+        private set
     var message by mutableStateOf(saved.get<String>("message").orEmpty()); private set
     var category by mutableStateOf(FeedbackCategory.valueOf(saved.get<String>("category") ?: "BUG")); private set
+    var voiceCategory by mutableStateOf(FeedbackCategory.OTHER)
     var replyText by mutableStateOf(saved.get<String>("reply").orEmpty()); private set
     var files by mutableStateOf<List<PendingFile>>(emptyList()); private set
     var replyFiles by mutableStateOf<List<PendingFile>>(emptyList()); private set
@@ -49,8 +54,32 @@ internal class FeedbackViewModel(private val runtime: StorePalRuntime, private v
     fun message(value: String) { message = value; saved["message"] = value }
     fun category(value: FeedbackCategory) { category = value; saved["category"] = value.name }
     fun reply(value: String) { replyText = value; saved["reply"] = value }
-    fun startAgain() { sent = false; partial = false; error = null }
-    fun discardDraft() { message(""); files = emptyList(); error = null }
+    fun clearError() { error = null }
+    fun startAgain() { voiceCategory = FeedbackCategory.OTHER; sent = false; partial = false; error = null }
+    fun discardDraft() { voiceCategory = FeedbackCategory.OTHER; message(""); files = emptyList(); error = null }
+    val voiceEnabled get() = runtime.voiceEnabled
+    private fun selection(reply: Boolean) = if (reply) replyFiles else files
+    fun voice(reply: Boolean) = selection(reply).firstOrNull { it.voiceDuration != null }
+    fun otherFiles(reply: Boolean) = selection(reply).filter { it.voiceDuration == null }
+    fun remainingVoiceBytes(reply: Boolean) = AttachmentLimits.MAX_TOTAL_BYTES - otherFiles(reply).sumOf { it.bytes.size }
+    fun canRecord(reply: Boolean) = voiceEnabled && otherFiles(reply).size < AttachmentLimits.MAX_FILES && remainingVoiceBytes(reply) > 0
+    fun acceptsMessage(reply: Boolean): Boolean {
+        val text = (if (reply) replyText else message).trim()
+        return text.length <= 5000 && (voice(reply) != null || text.length >= if (reply) 1 else 10)
+    }
+
+    fun setVoice(file: PendingFile?, reply: Boolean) {
+        if (!voiceEnabled || busy || readingFiles) return
+        if (file != null && (!canRecord(reply) || file.voiceDuration == null || file.bytes.isEmpty() ||
+                file.bytes.size > minOf(remainingVoiceBytes(reply), AttachmentLimits.MAX_FILE_BYTES))) {
+            error = StorePalException("ATTACHMENT_SELECTION", "Could not attach recording.")
+            return
+        }
+        val updated = otherFiles(reply) + listOfNotNull(file)
+        if (reply) replyFiles = updated else files = updated
+        error = null
+    }
+
     fun removeFile(index: Int, reply: Boolean) {
         if (busy || readingFiles) return
         if (reply) replyFiles = replyFiles.filterIndexed { i, _ -> i != index }
@@ -69,7 +98,7 @@ internal class FeedbackViewModel(private val runtime: StorePalRuntime, private v
                     val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
                         if (it.moveToFirst()) it.getString(0) else null
                     } ?: "attachment"
-                    require(AttachmentLimits.mimeType(name) != null)
+                    require(AttachmentLimits.mimeType(name)?.let { it != "audio/mp4" } == true)
                     val bytes = resolver.openInputStream(uri)?.use { stream ->
                         val output = ByteArrayOutputStream()
                         val buffer = ByteArray(8192)
@@ -109,12 +138,16 @@ internal class FeedbackViewModel(private val runtime: StorePalRuntime, private v
     }
 
     fun submit() {
-        if (busy || readingFiles) return
+        if (busy || readingFiles || !acceptsMessage(false)) return
+        val voice = voice(false) != null
+        // Only an explicit name is persisted. The wire format requires a display name.
+        val displayName = if (voice && name.trim().length !in 1..200) email.trim().substringBefore('@').take(200) else name
+        val selection = if (voice) voiceCategory else category
         busy = true; error = null
         val generation = runtime.historyGeneration.get()
         viewModelScope.launch {
             try {
-                val result = runtime.service.submitFeedback(name, email, category, message, runtime.metadata(), upload(false))
+                val result = runtime.service.submitFeedback(displayName, email.trim(), selection, message.ifBlank { voiceLabel() }, runtime.metadata(), upload(false))
                 if (generation != runtime.historyGeneration.get() || StorePalFeedback.runtime !== runtime) throw CancellationException("Account changed")
                 if (!runtime.saveSubmission(name, email, result.conversationToken, generation)) throw CancellationException("Account changed")
                 files = emptyList(); message(""); partial = result.partialAttachmentFailure; sent = true
@@ -159,13 +192,17 @@ internal class FeedbackViewModel(private val runtime: StorePalRuntime, private v
     }
 
     fun closeConversation() { if (!busy) { token = null; saved["token"] = null; detail = null; error = null; reply(""); replyFiles = emptyList() } }
+    private fun voiceLabel(): String = runtime.context.createConfigurationContext(
+        runtime.context.resources.configuration.withStorePalLocale(runtime.languages.acceptLanguage())
+    ).getString(R.string.sp_voice_label)
+
     fun sendReply() {
         val selectedToken = token ?: return
-        if (busy || readingFiles) return
+        if (busy || readingFiles || !acceptsMessage(true)) return
         busy = true; error = null; partial = false
         viewModelScope.launch {
             try {
-                val result = runtime.service.postReply(selectedToken, replyText, upload(true))
+                val result = runtime.service.postReply(selectedToken, replyText.ifBlank { voiceLabel() }, upload(true))
                 detail = detail?.let { it.copy(replies = it.replies + result) }
                 reply(""); replyFiles = emptyList(); partial = result.partialAttachmentFailure
             } catch (e: CancellationException) { throw e }

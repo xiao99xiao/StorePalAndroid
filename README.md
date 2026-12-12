@@ -7,7 +7,7 @@ without migrating their own UI to Compose.
 
 [![Verify SDK](https://github.com/xiao99xiao/StorePalAndroid/actions/workflows/verify.yml/badge.svg)](https://github.com/xiao99xiao/StorePalAndroid/actions/workflows/verify.yml)
 
-**Version 0.2.0** · [Release downloads](https://github.com/xiao99xiao/StorePalAndroid/releases/tag/v0.2.0) · [StorePal](https://storepal.app)
+**Version 0.3.0** · [Release downloads](https://github.com/xiao99xiao/StorePalAndroid/releases/tag/v0.3.0) · [StorePal](https://storepal.app)
 
 ## Install
 
@@ -31,15 +31,15 @@ Then add the SDK to your app module:
 
 ```kotlin
 dependencies {
-    implementation("app.storepal:storepal-android:0.2.0")
+    implementation("app.storepal:storepal-android:0.3.0")
 }
 ```
 
 No GitHub token is required. For your own UI or a JVM client, use
-`app.storepal:storepal-core:0.2.0` instead. The artifacts are hosted in the
+`app.storepal:storepal-core:0.3.0` instead. The artifacts are hosted in the
 StorePal Maven repository; they are not published to Maven Central.
 
-For a quick look, install the [offline example APK](https://github.com/xiao99xiao/StorePalAndroid/releases/download/v0.2.0/storepal-example-0.2.0.apk).
+For a quick look, install the [offline example APK](https://github.com/xiao99xiao/StorePalAndroid/releases/download/v0.3.0/storepal-example-0.3.0.apk).
 
 ## Modules
 
@@ -234,9 +234,45 @@ Implement `StorePalService` and use
 replace the transport. Use a stable, distinct scopeId per StorePal app. This also
 makes previews and tests deterministic.
 
+## Optional voice messages (0.3.0)
+
+Recording is off by default. To opt in, declare the microphone in your host
+app’s AndroidManifest.xml and enable voice when configuring the SDK.
+
+```xml
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-feature android:name="android.hardware.microphone" android:required="false" />
+```
+
+```kotlin
+StorePalFeedback.configure(this, "sp_live_...", voiceFeedbackEnabled = true)
+```
+
+Custom transports can pass the same option to `initialize`. Without the
+manifest permission, the SDK keeps the standard text form.
+
+With voice enabled, opening feedback presents a half-height sheet. Hold the
+microphone to record and release to review. The first press may request
+permission. After granting access, press again to begin. Users can switch to
+text or open their conversations without granting access. Leaving the foreground
+stops recording.
+
+After a 1–60 second take, users can play it, retake it or send it directly.
+A failed retake keeps the previous clip. The only required field is a reply
+email, prefilled from the previous submission or the host app. The SDK uses
+the existing name or the part of the email before `@` as a display name.
+The category defaults to Other.
+More options reveals the category, an optional note and file attachments.
+Replies can also include a single recording.
+
+Only Send uploads the original AAC file (`voice.m4a`, `audio/mp4`) as one of the
+three attachments. The private StorePal inbox plays it without transcription.
+Include this optional use of audio in your privacy disclosures. The sample
+app enables the feature with an offline transport by default.
+
 ## Feedback and errors
 
-- The form requires a name, valid email, and 10–5,000 characters. The lower-level
+- The text form requires a name, a valid email and 10–5,000 characters. The lower-level
   client follows the server’s 1–5,000-character message limit. Replies accept 1–5,000.
 - Up to 3 files, 5 MB per file, 10 MB total: PNG, JPEG, GIF, WebP, PDF, TXT, LOG.
   Files are read with a hard byte limit and uploaded only when sending. Successful

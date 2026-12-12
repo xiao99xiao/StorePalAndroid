@@ -50,15 +50,20 @@ fun FeedbackButton(modifier: Modifier = Modifier, text: String? = null) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StorePalFeedbackScreen(onClose: () -> Unit, modifier: Modifier = Modifier) {
-    StorePalLocalizedContent { FeedbackScreenContent(onClose, modifier) }
+    StorePalLocalizedContent {
+        if (StorePalFeedback.requireRuntime().voiceEnabled) FeedbackSheetContent(onClose, modifier)
+        else FeedbackScreenContent(onClose, modifier)
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FeedbackScreenContent(onClose: () -> Unit, modifier: Modifier) {
+private fun FeedbackScreenContent(onClose: () -> Unit, modifier: Modifier,
+                                  history: Boolean = false, returnToVoice: (() -> Unit)? = null) {
     val runtime = StorePalFeedback.requireRuntime()
     val model = viewModel<FeedbackViewModel>(key = "storepal-feedback") { FeedbackViewModel(runtime, createSavedStateHandle()) }
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(if (history) 1 else 0) }
+    LaunchedEffect(Unit) { if (tab == 1 && !model.inboxLoaded) model.loadConversations() }
     var confirm by remember { mutableStateOf(false) }
     fun close() {
         if (model.busy || model.readingFiles) return
@@ -81,7 +86,13 @@ private fun FeedbackScreenContent(onClose: () -> Unit, modifier: Modifier) {
         TopAppBar(title = { Text(stringResource(if (model.token != null) R.string.sp_conversations else R.string.sp_feedback)) },
             navigationIcon = { TextButton(onClick = { close() }, enabled = !model.busy && !model.readingFiles) {
                 Text(stringResource(if (model.token != null) R.string.sp_back else R.string.sp_close))
-            } })
+            } }, actions = {
+                if (returnToVoice != null && model.token == null && !model.sent) {
+                    IconButton(onClick = returnToVoice, enabled = !model.busy && !model.readingFiles && model.canRecord(false)) {
+                        Icon(androidx.compose.ui.res.painterResource(R.drawable.sp_mic), stringResource(R.string.sp_voice_title))
+                    }
+                }
+            })
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), horizontalAlignment = Alignment.CenterHorizontally) {
             if (model.token == null) {
@@ -114,16 +125,19 @@ fun StorePalFeedbackSheet(onDismissRequest: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FeedbackSheetContent(onDismissRequest: () -> Unit) {
+private fun FeedbackSheetContent(onDismissRequest: () -> Unit, modifier: Modifier = Modifier) {
     val runtime = StorePalFeedback.requireRuntime()
     val model = viewModel<FeedbackViewModel>(key = "storepal-feedback") { FeedbackViewModel(runtime, createSavedStateHandle()) }
     var confirm by remember { mutableStateOf(false) }
+    var voice by rememberSaveable { mutableStateOf(model.voiceEnabled && model.token == null) }
+    var history by rememberSaveable { mutableStateOf(false) }
+    var recording by remember { mutableStateOf(false) }
     var allowDismiss by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { target ->
         when {
             target != SheetValue.Hidden || allowDismiss -> true
-            model.busy || model.readingFiles -> false
+            recording || model.busy || model.readingFiles -> false
             model.message.isNotBlank() || model.files.isNotEmpty() || model.replyText.isNotBlank() || model.replyFiles.isNotEmpty() -> {
                 confirm = true; false
             }
@@ -141,8 +155,17 @@ private fun FeedbackSheetContent(onDismissRequest: () -> Unit) {
             Text(stringResource(R.string.sp_discard))
         } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.sp_keep_editing)) } })
-    ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = state, dragHandle = null) {
-        StorePalFeedbackScreen({ dismiss() }, Modifier.fillMaxHeight(0.95f))
+    ModalBottomSheet(onDismissRequest = onDismissRequest, sheetState = state, modifier = modifier,
+        dragHandle = if (voice) { { BottomSheetDefaults.DragHandle() } } else null,
+        sheetGesturesEnabled = !recording && !model.busy && !model.readingFiles) {
+        if (voice) {
+            VoiceFeedbackContent(model, onRecording = { recording = it }, close = {
+                if (model.files.isNotEmpty() || model.message.isNotBlank()) confirm = true else dismiss()
+            }, openStandard = { history = it; voice = false })
+        } else {
+            FeedbackScreenContent({ dismiss() }, Modifier.fillMaxHeight(0.95f), history,
+                if (model.voiceEnabled) { { voice = true } } else null)
+        }
     }
 }
 
@@ -163,28 +186,35 @@ private fun FeedbackForm(model: FeedbackViewModel) {
         item { EmailField(model) }
         item { OutlinedTextField(model.message, model::message, Modifier.fillMaxWidth().testTag("feedback_message"), enabled = !model.busy,
             label = { Text(stringResource(R.string.sp_message)) }, minLines = 4, maxLines = 10,
-            supportingText = { Text(stringResource(R.string.sp_message_hint,
+            supportingText = {
+                Text(stringResource(R.string.sp_message_hint,
                 formatCount(10, locale), formatCount(5000, locale), formatCount(model.message.length, locale))) },
             isError = model.message.length > 5000,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)) }
         item { Attachments(model, false) }
         model.error?.let { item { ErrorMessage(it) } }
-        item { Button(onClick = model::submit, enabled = !model.busy && !model.readingFiles &&
-            model.name.trim().length in 1..200 && validEmail(model.email) && model.message.trim().length in 10..5000,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("feedback_send")) {
-            Text(stringResource(if (model.busy) R.string.sp_sending else R.string.sp_send_feedback))
-        } }
+        item { SendFeedback(model) }
         item { Text(stringResource(R.string.sp_diagnostics), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
+@Composable
+private fun SendFeedback(model: FeedbackViewModel) {
+    Button(onClick = model::submit, enabled = !model.busy && !model.readingFiles &&
+        model.name.trim().length in 1..200 && validEmail(model.email) && model.acceptsMessage(false),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("feedback_send")) {
+        Text(stringResource(if (model.busy) R.string.sp_sending else R.string.sp_send_feedback))
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Categories(model: FeedbackViewModel) {
+internal fun Categories(model: FeedbackViewModel, voice: Boolean = false) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         FeedbackCategory.entries.forEach { category ->
-            FilterChip(selected = model.category == category, onClick = { model.category(category) }, enabled = !model.busy,
+            FilterChip(selected = (if (voice) model.voiceCategory else model.category) == category,
+                onClick = { if (voice) model.voiceCategory = category else model.category(category) }, enabled = !model.busy,
                 label = { Text(categoryLabel(category)) }, modifier = Modifier.heightIn(min = 48.dp))
         }
     }
@@ -199,11 +229,13 @@ private fun EmailField(model: FeedbackViewModel) {
 }
 
 @Composable
-private fun Attachments(model: FeedbackViewModel, reply: Boolean) {
+internal fun Attachments(model: FeedbackViewModel, reply: Boolean) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { model.addFiles(it, reply) }
     val files = if (reply) model.replyFiles else model.files
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (reply && model.voiceEnabled) VoiceMessageButton(model, reply)
         files.forEachIndexed { index, file ->
+            if (file.voiceDuration != null) return@forEachIndexed
             val removeLabel = stringResource(R.string.sp_remove_file, file.name)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(file.name, Modifier.weight(1f).padding(vertical = 12.dp), style = MaterialTheme.typography.bodyMedium,
@@ -291,7 +323,7 @@ private fun Conversation(model: FeedbackViewModel) {
             item { Attachments(model, true) }
             model.error?.let { item { ErrorMessage(it) } }
             if (model.partial) item { Text(stringResource(R.string.sp_partial), color = MaterialTheme.colorScheme.error) }
-            item { Button(onClick = model::sendReply, enabled = !model.busy && !model.readingFiles && model.replyText.trim().length in 1..5000,
+            item { Button(onClick = model::sendReply, enabled = !model.busy && !model.readingFiles && model.acceptsMessage(true),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(stringResource(if (model.busy) R.string.sp_sending else R.string.sp_send_reply))
             } }
@@ -341,7 +373,7 @@ private fun categoryLabel(category: FeedbackCategory): String = stringResource(w
     FeedbackCategory.OTHER -> R.string.sp_other
 })
 
-private fun validEmail(value: String): Boolean = value.trim().length <= 254 && Patterns.EMAIL_ADDRESS.matcher(value.trim()).matches()
+internal fun validEmail(value: String): Boolean = value.trim().length <= 254 && Patterns.EMAIL_ADDRESS.matcher(value.trim()).matches()
 internal tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()

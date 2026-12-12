@@ -60,4 +60,31 @@
     <string name="sp_discard_detail">Votre message non envoyé et ses pièces jointes seront supprimés.</string>
     <string name="sp_discard">Supprimer</string>
     <string name="sp_keep_editing">Continuer à rédiger</string>
+    <!-- Optional voice messages -->
+    <string name="sp_voice_label">Message vocal</string>
+    <string name="sp_voice_record">Enregistrer un message vocal</string>
+    <string name="sp_voice_recording">Enregistrement en cours</string>
+    <string name="sp_voice_stop">Arrêter</string>
+    <string name="sp_voice_play">Écouter</string>
+    <string name="sp_voice_pause">Pause</string>
+    <string name="sp_voice_use">Joindre le message</string>
+    <string name="sp_voice_again">Réenregistrer</string>
+    <string name="sp_voice_cancel">Annuler</string>
+    <string name="sp_voice_hint">60 secondes maximum. L’audio reste sur cet appareil jusqu’à l’envoi.</string>
+    <string name="sp_voice_denied">Autorisez le micro dans les réglages ou envoyez du texte.</string>
+    <string name="sp_voice_failed">Audio indisponible. Réessayez ou envoyez du texte.</string>
+    <string name="sp_voice_settings">Ouvrir les réglages</string>
+    <string name="sp_voice_short">Enregistrez au moins une seconde.</string>
+    <string name="sp_voice_remove">Supprimer l’enregistrement</string>
+    <string name="sp_voice_title">Retour vocal</string>
+    <string name="sp_voice_hold">Maintenez pour parler</string>
+    <string name="sp_voice_release">Relâchez pour finir</string>
+    <string name="sp_voice_limit">Relâchez pour finir · 60 s maximum</string>
+    <string name="sp_voice_text">Écrire un message</string>
+    <string name="sp_voice_retake">Refaire</string>
+    <string name="sp_voice_previous">Garder la prise précédente</string>
+    <string name="sp_voice_more">Plus d’options</string>
+    <string name="sp_voice_email">E-mail de réponse</string>
+    <string name="sp_voice_note">Précisions (facultatif)</string>
+    <string name="sp_voice_invalid">Saisissez une adresse e-mail valide.</string>
 </resources>

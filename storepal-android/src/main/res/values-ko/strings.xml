@@ -57,4 +57,31 @@
     <string name="sp_discard_detail">아직 보내지 않은 메시지와 첨부 파일이 삭제됩니다.</string>
     <string name="sp_discard">삭제</string>
     <string name="sp_keep_editing">계속 작성</string>
+    <!-- Optional voice messages -->
+    <string name="sp_voice_label">음성 메시지</string>
+    <string name="sp_voice_record">음성 녹음</string>
+    <string name="sp_voice_recording">녹음 중</string>
+    <string name="sp_voice_stop">정지</string>
+    <string name="sp_voice_play">재생</string>
+    <string name="sp_voice_pause">일시 정지</string>
+    <string name="sp_voice_use">녹음 사용</string>
+    <string name="sp_voice_again">다시 녹음</string>
+    <string name="sp_voice_cancel">취소</string>
+    <string name="sp_voice_hint">최대 60초까지 녹음할 수 있습니다. 보내기 전에는 이 기기에만 저장됩니다.</string>
+    <string name="sp_voice_denied">설정에서 마이크 접근을 허용하거나 텍스트로 보내세요.</string>
+    <string name="sp_voice_failed">오디오를 사용할 수 없습니다. 다시 시도하거나 텍스트로 보내세요.</string>
+    <string name="sp_voice_settings">설정 열기</string>
+    <string name="sp_voice_short">1초 이상 녹음하세요.</string>
+    <string name="sp_voice_remove">녹음 삭제</string>
+    <string name="sp_voice_title">음성 피드백</string>
+    <string name="sp_voice_hold">길게 눌러 말하기</string>
+    <string name="sp_voice_release">놓으면 종료</string>
+    <string name="sp_voice_limit">놓으면 종료 · 최대 60초</string>
+    <string name="sp_voice_text">글로 작성</string>
+    <string name="sp_voice_retake">다시 녹음</string>
+    <string name="sp_voice_previous">이전 녹음 유지</string>
+    <string name="sp_voice_more">추가 옵션</string>
+    <string name="sp_voice_email">답장 받을 이메일</string>
+    <string name="sp_voice_note">추가 설명 (선택 사항)</string>
+    <string name="sp_voice_invalid">올바른 이메일 주소를 입력하세요.</string>
 </resources>

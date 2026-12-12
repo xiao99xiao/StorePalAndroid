@@ -171,7 +171,7 @@ class StorePalClient @JvmOverloads constructor(
                 .header("Authorization", "Bearer $apiKey")
                 .header("Accept", "application/json")
                 .header("Accept-Language", language())
-                .header("X-StorePal-SDK", "android/0.2.0")
+                .header("X-StorePal-SDK", "android/0.3.0")
                 .apply { if (body != null) post(body) }.build()
             val response = try {
                 http.newCall(request).await()

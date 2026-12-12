@@ -83,6 +83,22 @@ class StorePalClientTest {
         assertContains(request.getHeader("Content-Type")!!, "multipart/form-data; boundary=")
         assertContains(request.body.readUtf8(), "filename=\"trace.log\"")
     }
+    @Test fun `voice uploads are multipart m4a and use the regular binding protocol`() = runBlocking {
+        json("""{"data":{"attachment_id":"a1","file_name":"voice.m4a","mime_type":"audio/mp4","size_bytes":5},"error":null}""", 201)
+        val file = client.uploadAttachment("audio".toByteArray(), "voice.m4a", "audio/mp4")
+        val request = server.takeRequest()
+        assertEquals("/api/v1/feedback/attachments", request.path)
+        val form = request.body.readUtf8()
+        assertContains(form, "filename=\"voice.m4a\"")
+        assertContains(form, "Content-Type: audio/mp4")
+        json("""{"data":$created,"error":null}""", 201)
+        client.submitFeedback("Alex", "a@example.com", FeedbackCategory.OTHER, "Voice message",
+            attachmentIds = listOf(file.attachmentId))
+        assertContains(server.takeRequest().body.readUtf8(), "\"attachment_ids\":[\"a1\"]")
+        assertFailsWith<IllegalArgumentException> { client.uploadAttachment(byteArrayOf(1), "voice.m4a", "video/mp4") }
+        Unit
+    }
+
     @Test fun `missing release returns null`() = runBlocking {
         json("""{"data":null,"error":{"code":"NOT_FOUND","message":"Missing"}}""", 404)
         assertNull(client.getReleaseNote("1.2.0"))

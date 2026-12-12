@@ -30,20 +30,20 @@ object StorePalFeedback {
 
     @JvmStatic @JvmOverloads
     fun configure(context: Context, apiKey: String, userEmail: String? = null, userName: String? = null,
-        baseUrl: String = "https://storepal.app") {
+        baseUrl: String = "https://storepal.app", voiceFeedbackEnabled: Boolean = false) {
         val app = context.applicationContext
         val languages = StorePalLanguages(app)
         languages.use(context.resources.configuration)
         runtime = StorePalRuntime(app, StorePalClient(apiKey, baseUrl, languages::acceptLanguage),
-            "$baseUrl|$apiKey", userEmail, userName, languages)
+            "$baseUrl|$apiKey", userEmail, userName, languages, voiceFeedbackEnabled)
     }
 
     /** For custom transports. scopeId must uniquely identify the StorePal app, never an end user. */
     @JvmStatic @JvmOverloads
     fun initialize(context: Context, service: StorePalService, scopeId: String,
-        userEmail: String? = null, userName: String? = null) {
+        userEmail: String? = null, userName: String? = null, voiceFeedbackEnabled: Boolean = false) {
         require(scopeId.isNotBlank()) { "Use a distinct scopeId for each StorePal app." }
-        runtime = StorePalRuntime(context.applicationContext, service, scopeId, userEmail, userName)
+        runtime = StorePalRuntime(context.applicationContext, service, scopeId, userEmail, userName, voiceFeedbackEnabled = voiceFeedbackEnabled)
     }
 
     @JvmStatic
@@ -69,7 +69,8 @@ object StorePalFeedback {
         if (activity.isFinishing || activity.isDestroyed || !state.presenting.compareAndSet(false, true)) return false
         state.languages.use(activity.resources.configuration)
         return try {
-            activity.startActivity(Intent(activity, StorePalActivity::class.java)
+            val presenter = if (feature == "feedback" && state.voiceEnabled) StorePalVoiceActivity::class.java else StorePalActivity::class.java
+            activity.startActivity(Intent(activity, presenter)
                 .putExtra("feature", feature).putExtra("version", version)
                 .putExtra("language", state.languages.acceptLanguage()))
             true
@@ -116,7 +117,13 @@ internal class StorePalRuntime(
     var userEmail: String?,
     var userName: String?,
     val languages: StorePalLanguages = StorePalLanguages(context),
+    voiceFeedbackEnabled: Boolean = false,
 ) {
+    // The library never adds a microphone permission to a host's manifest.
+    @Suppress("DEPRECATION")
+    val voiceEnabled = voiceFeedbackEnabled && context.packageManager
+        .getPackageInfo(context.packageName, android.content.pm.PackageManager.GET_PERMISSIONS)
+        .requestedPermissions?.contains(android.Manifest.permission.RECORD_AUDIO) == true
     private val scopeHash = MessageDigest.getInstance("SHA-256").digest(scopeId.toByteArray())
         .take(16).joinToString("") { "%02x".format(it) }
     val preferences = context.getSharedPreferences("storepal_$scopeHash", Context.MODE_PRIVATE)

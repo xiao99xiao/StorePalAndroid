@@ -60,4 +60,31 @@
     <string name="sp_discard_detail">Se eliminarán tu mensaje sin enviar y sus archivos adjuntos.</string>
     <string name="sp_discard">Descartar</string>
     <string name="sp_keep_editing">Seguir editando</string>
+    <!-- Optional voice messages -->
+    <string name="sp_voice_label">Mensaje de voz</string>
+    <string name="sp_voice_record">Grabar mensaje de voz</string>
+    <string name="sp_voice_recording">Grabando</string>
+    <string name="sp_voice_stop">Detener</string>
+    <string name="sp_voice_play">Reproducir</string>
+    <string name="sp_voice_pause">Pausar</string>
+    <string name="sp_voice_use">Usar grabación</string>
+    <string name="sp_voice_again">Volver a grabar</string>
+    <string name="sp_voice_cancel">Cancelar</string>
+    <string name="sp_voice_hint">Hasta 60 segundos. El audio se guarda en este dispositivo hasta que lo envíes.</string>
+    <string name="sp_voice_denied">Permite el acceso al micrófono en los ajustes o envía texto.</string>
+    <string name="sp_voice_failed">Audio no disponible. Vuelve a intentarlo o envía texto.</string>
+    <string name="sp_voice_settings">Abrir ajustes</string>
+    <string name="sp_voice_short">Graba al menos un segundo.</string>
+    <string name="sp_voice_remove">Eliminar grabación</string>
+    <string name="sp_voice_title">Comentario de voz</string>
+    <string name="sp_voice_hold">Mantén pulsado para hablar</string>
+    <string name="sp_voice_release">Suelta para terminar</string>
+    <string name="sp_voice_limit">Suelta para terminar · Máximo 60 s</string>
+    <string name="sp_voice_text">Escribir un mensaje</string>
+    <string name="sp_voice_retake">Repetir</string>
+    <string name="sp_voice_previous">Conservar la grabación anterior</string>
+    <string name="sp_voice_more">Más opciones</string>
+    <string name="sp_voice_email">Correo de contacto</string>
+    <string name="sp_voice_note">Añadir una nota (opcional)</string>
+    <string name="sp_voice_invalid">Introduce un correo electrónico válido.</string>
 </resources>

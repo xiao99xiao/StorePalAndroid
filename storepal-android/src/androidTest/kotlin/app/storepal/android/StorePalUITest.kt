@@ -43,6 +43,90 @@ class StorePalUITest {
         assertEquals(1, service.submissions)
         assertEquals("Android", service.lastMetadata["os_version"]?.substringBefore(' '))
     }
+    @Test fun voiceEntryShowsOnlyTheHoldActionAndTextFallback() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        StorePalFeedback.initialize(context, service, "entry", voiceFeedbackEnabled = true)
+        feedback()
+        compose.onNodeWithTag("voice_hold").assertIsDisplayed()
+        compose.onNodeWithTag("feedback_email").assertDoesNotExist()
+        compose.onNodeWithTag("feedback_send").assertDoesNotExist()
+        compose.onNodeWithTag("voice_options").assertDoesNotExist()
+        compose.onNodeWithText("Write instead").performClick()
+        tag("feedback_name").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Voice feedback").performClick()
+        compose.onNodeWithTag("voice_hold").assertIsDisplayed()
+        assertEquals(0, service.uploads)
+    }
+
+    @Test fun reviewStoresOnlyConfirmedEmailAndKeepsPreviousTake() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        StorePalFeedback.initialize(context, service, "review-${System.nanoTime()}", "initial@example.com", voiceFeedbackEnabled = true)
+        val runtime = StorePalFeedback.requireRuntime()
+        val model = compose.runOnIdle {
+            FeedbackViewModel(runtime, androidx.lifecycle.SavedStateHandle()).also {
+                it.setVoice(PendingFile("voice.m4a", ByteArray(12), voiceDuration = 2000), false)
+            }
+        }
+        compose.setContent { StorePalTheme { VoiceFeedbackContent(model, {}, {}, {}) } }
+        compose.onNodeWithTag("feedback_name").assertDoesNotExist()
+        compose.onNodeWithText("Attach files").assertDoesNotExist()
+        compose.onNodeWithTag("voice_retake").performClick()
+        compose.onNodeWithTag("feedback_email").assertDoesNotExist()
+        compose.onNodeWithText("Keep previous recording").performClick()
+        compose.onNodeWithTag("voice_options").performClick()
+        compose.onNodeWithText("Attach files").assertExists()
+        compose.onNodeWithTag("voice_options").performClick()
+        compose.onNodeWithTag("feedback_email").assertTextContains("initial@example.com").performTextReplacement("bad")
+        compose.onNodeWithTag("feedback_send").assertIsNotEnabled()
+        compose.onNodeWithTag("feedback_email").performTextReplacement("lin@example.com")
+        closeSoftKeyboard()
+        assertEquals(0, service.uploads)
+        compose.onNodeWithTag("feedback_send").performScrollTo().performClick()
+        compose.waitUntil(5000) { model.sent }
+        assertEquals("lin", service.lastName)
+        assertEquals(FeedbackCategory.OTHER, service.lastCategory)
+        compose.runOnIdle {
+            val next = FeedbackViewModel(runtime, androidx.lifecycle.SavedStateHandle())
+            assertEquals("lin@example.com", next.email)
+            assertEquals("", next.name)
+        }
+    }
+
+    @Test fun voiceIsOptInAndSurvivesASendRetry() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assertEquals(false, StorePalFeedback.requireRuntime().voiceEnabled)
+        StorePalFeedback.initialize(context, service, "voice-test", "alex@example.com", "Alex", voiceFeedbackEnabled = true)
+        val model = compose.runOnIdle {
+            FeedbackViewModel(StorePalFeedback.requireRuntime(), androidx.lifecycle.SavedStateHandle())
+        }
+        val voice = PendingFile("voice.m4a", ByteArray(12), voiceDuration = 2000)
+        compose.runOnIdle {
+            assertEquals(true, model.voiceEnabled)
+            assertEquals(false, model.acceptsMessage(false))
+            model.setVoice(voice, false)
+            assertEquals(true, model.acceptsMessage(false))
+            assertEquals(false, model.acceptsMessage(true))
+            model.setVoice(null, false)
+            assertEquals(false, model.acceptsMessage(false))
+            model.setVoice(voice, false)
+            assertEquals(0, service.uploads)
+            service.submitError = StorePalException("NETWORK_ERROR", "Test")
+            model.submit()
+        }
+        compose.waitUntil(5000) { !model.busy }
+        compose.runOnIdle {
+            assertEquals(1, service.uploads)
+            assertEquals(2000, model.voice(false)?.voiceDuration)
+            service.submitError = null
+            model.submit()
+        }
+        compose.waitUntil(5000) { model.sent }
+        assertEquals(1, service.uploads)
+        assertEquals(listOf("a1"), service.lastIds)
+        assertEquals("Voice message", service.lastMessage)
+        assertEquals(null, model.voice(false))
+    }
+
     @Test fun invalidFormCannotSubmit() {
         feedback()
         tag("feedback_send").assertIsNotEnabled()
@@ -141,16 +225,25 @@ internal class TestService : StorePalService {
     var releaseMissing = false
     var partial = false
     var submissions = 0
+    var uploads = 0
+    var lastIds = emptyList<String>()
+    var lastMessage = ""
+    var lastName = ""
+    var lastCategory: FeedbackCategory? = null
     var replies = 0
     var releaseCalls = 0
     var lastMetadata = emptyMap<String, String>()
     override suspend fun submitFeedback(name: String, email: String, category: FeedbackCategory, message: String,
         metadata: Map<String, String>, attachmentIds: List<String>): FeedbackCreated {
-        submissions++; lastMetadata = metadata
+        lastName = name; lastCategory = category
+        submissions++; lastMetadata = metadata; lastIds = attachmentIds; lastMessage = message
         submitError?.let { throw it }
         return FeedbackCreated("f1", "00000000-0000-4000-8000-000000000001", category, "today", partial)
     }
-    override suspend fun uploadAttachment(data: ByteArray, fileName: String, mimeType: String) = AttachmentUploaded("a1", fileName, mimeType, data.size.toLong())
+    override suspend fun uploadAttachment(data: ByteArray, fileName: String, mimeType: String): AttachmentUploaded {
+        uploads++
+        return AttachmentUploaded("a1", fileName, mimeType, data.size.toLong())
+    }
     override suspend fun listConversations(email: String, page: Int) = ConversationsPage(
         listOf(ConversationSummary("f1", "00000000-0000-4000-8000-000000000001", FeedbackCategory.BUG, "Original feedback", 1, "today", true, "today")), 1, 1, 20)
     override suspend fun listConversations(tokens: List<String>, page: Int) = ConversationsPage(

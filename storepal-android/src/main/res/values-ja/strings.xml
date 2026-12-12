@@ -57,4 +57,31 @@
     <string name="sp_discard_detail">未送信のメッセージと添付ファイルが削除されます。</string>
     <string name="sp_discard">破棄</string>
     <string name="sp_keep_editing">編集を続ける</string>
+    <!-- Optional voice messages -->
+    <string name="sp_voice_label">音声メッセージ</string>
+    <string name="sp_voice_record">音声を録音</string>
+    <string name="sp_voice_recording">録音中</string>
+    <string name="sp_voice_stop">停止</string>
+    <string name="sp_voice_play">再生</string>
+    <string name="sp_voice_pause">一時停止</string>
+    <string name="sp_voice_use">この録音を使う</string>
+    <string name="sp_voice_again">録り直す</string>
+    <string name="sp_voice_cancel">キャンセル</string>
+    <string name="sp_voice_hint">最長60秒。送信するまで録音はこの端末にのみ保存されます。</string>
+    <string name="sp_voice_denied">設定でマイクへのアクセスを許可するか、テキストを送信してください。</string>
+    <string name="sp_voice_failed">音声を利用できません。再試行するか、テキストを送信してください。</string>
+    <string name="sp_voice_settings">設定を開く</string>
+    <string name="sp_voice_short">1秒以上録音してください。</string>
+    <string name="sp_voice_remove">録音を削除</string>
+    <string name="sp_voice_title">音声フィードバック</string>
+    <string name="sp_voice_hold">押しながら話す</string>
+    <string name="sp_voice_release">離すと終了</string>
+    <string name="sp_voice_limit">離すと終了・最長60秒</string>
+    <string name="sp_voice_text">文字で入力</string>
+    <string name="sp_voice_retake">録り直す</string>
+    <string name="sp_voice_previous">前の録音を残す</string>
+    <string name="sp_voice_more">その他のオプション</string>
+    <string name="sp_voice_email">返信先メールアドレス</string>
+    <string name="sp_voice_note">補足（任意）</string>
+    <string name="sp_voice_invalid">有効なメールアドレスを入力してください。</string>
 </resources>

@@ -8,14 +8,14 @@ object AttachmentLimits {
     private val extensions = mapOf(
         "png" to "image/png", "jpg" to "image/jpeg", "jpeg" to "image/jpeg",
         "gif" to "image/gif", "webp" to "image/webp", "pdf" to "application/pdf",
-        "txt" to "text/plain", "log" to "text/plain",
+        "txt" to "text/plain", "log" to "text/plain", "m4a" to "audio/mp4",
     )
 
     fun mimeType(fileName: String): String? = extensions[fileName.substringAfterLast('.', "").lowercase()]
 
     fun validate(fileName: String, size: Long) {
         require(size in 1..MAX_FILE_BYTES.toLong()) { "Files must be between 1 byte and 5 MB." }
-        require(mimeType(fileName) != null) { "Choose PNG, JPEG, GIF, WebP, PDF, TXT, or LOG files." }
+        require(mimeType(fileName) != null) { "Choose PNG, JPEG, GIF, WebP, PDF, TXT, LOG, or M4A files." }
     }
 
     fun validateSelection(sizes: List<Long>) {
